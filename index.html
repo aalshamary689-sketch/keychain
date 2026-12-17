@@ -31,26 +31,43 @@
 <body>
   <div class="card" id="content"><h1>لگيته QR</h1><p>جاري التحميل...</p></div>
   <script>
+    function getTagId() {
+      const fromQuery = new URLSearchParams(window.location.search).get('id');
+      if (fromQuery && fromQuery.trim()) return fromQuery.trim();
+
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      return parts.length ? decodeURIComponent(parts[parts.length - 1]).trim() : '';
+    }
+
     async function loadTag() {
       const container = document.getElementById('content');
-      const id = new URLSearchParams(window.location.search).get('id');
+      const id = getTagId();
+
       if (!id) {
         container.innerHTML = '<h1>لگيته QR</h1><p>من فضلك امسح الباركود الموجود على الميدالية للتواصل مع صاحبها.</p>';
         return;
       }
+
       try {
-        const data = await (await fetch('data.json?v=' + Date.now())).json();
+        const res = await fetch('/data.json?v=' + Date.now());
+        if (!res.ok) throw new Error('fetch failed');
+        const data = await res.json();
         const tag = data[id];
+
         if (!tag) {
           container.innerHTML = '<h1>لگيته QR</h1><p class="error">هذه الميدالية غير مفعّلة بعد (الرمز: ' + id + ').</p>';
           return;
         }
+
+        const cleanPhone = String(tag.phone || '').replace(/[^\d+]/g, '');
+        const cleanWa = String(tag.whatsapp || '').replace(/\D/g, '');
         const waMsg = encodeURIComponent('مرحباً، لقد عثرت على أغراضك المفقودة عبر ميدالية لگيته QR.');
+
         container.innerHTML = `
           <h1>لگيته QR</h1>
           <p>شكراً لأمانتك! يمكنك التواصل مع صاحب الميدالية مباشرة:</p>
-          <a class="btn btn-call" href="tel:${tag.phone}">📞 اتصال</a>
-          <a class="btn btn-wa" href="https://wa.me/${tag.whatsapp}?text=${waMsg}" target="_blank">💬 واتساب</a>
+          <a class="btn btn-call" href="tel:${cleanPhone}">📞 اتصال</a>
+          <a class="btn btn-wa" href="https://wa.me/${cleanWa}?text=${waMsg}" target="_blank" rel="noopener">💬 واتساب</a>
         `;
       } catch (e) {
         container.innerHTML = '<h1>لگيته QR</h1><p class="error">حدث خطأ أثناء تحميل البيانات.</p>';
