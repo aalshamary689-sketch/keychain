@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لگيته QR</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex;
+      align-items: center; justify-content: center;
+      background: #f4f6f8; padding: 20px;
+    }
+    .card {
+      background: #ffffff; width: 100%; max-width: 400px;
+      padding: 30px 24px; border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center;
+    }
+    h1 { font-size: 24px; color: #1a202c; margin: 0 0 10px; }
+    p { font-size: 15px; color: #4a5568; line-height: 1.6; margin: 0 0 24px; }
+    .btn {
+      display: block; width: 100%; padding: 15px; margin-bottom: 14px;
+      border-radius: 12px; text-decoration: none; font-size: 17px;
+      font-weight: bold; color: #fff;
+    }
+    .btn-call { background: #2563eb; }
+    .btn-wa { background: #16a34a; margin-bottom: 0; }
+    .error { color: #dc2626; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card" id="content"><h1>لگيته QR</h1><p>جاري التحميل...</p></div>
+  <script>
+    function getTagId() {
+      const fromQuery = new URLSearchParams(window.location.search).get('id');
+      if (fromQuery && fromQuery.trim()) return fromQuery.trim();
+
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      return parts.length ? decodeURIComponent(parts[parts.length - 1]).trim() : '';
+    }
+
+    async function loadTag() {
+      const container = document.getElementById('content');
+      const id = getTagId();
+
+      if (!id) {
+        container.innerHTML = '<h1>لگيته QR</h1><p>من فضلك امسح الباركود الموجود على الميدالية للتواصل مع صاحبها.</p>';
+        return;
+      }
+
+      try {
+        const res = await fetch('/data.json?v=' + Date.now());
+        if (!res.ok) throw new Error('fetch failed');
+        const data = await res.json();
+        const tag = data[id];
+
+        if (!tag) {
+          container.innerHTML = '<h1>لگيته QR</h1><p class="error">هذه الميدالية غير مفعّلة بعد (الرمز: ' + id + ').</p>';
+          return;
+        }
+
+        const cleanPhone = String(tag.phone || '').replace(/[^\d+]/g, '');
+        const cleanWa = String(tag.whatsapp || '').replace(/\D/g, '');
+        const waMsg = encodeURIComponent('مرحباً، لقد عثرت على أغراضك المفقودة عبر ميدالية لگيته QR.');
+
+        container.innerHTML = `
+          <h1>لگيته QR</h1>
+          <p>شكراً لأمانتك! يمكنك التواصل مع صاحب الميدالية مباشرة:</p>
+          <a class="btn btn-call" href="tel:${cleanPhone}">📞 اتصال</a>
+          <a class="btn btn-wa" href="https://wa.me/${cleanWa}?text=${waMsg}" target="_blank" rel="noopener">💬 واتساب</a>
+        `;
+      } catch (e) {
+        container.innerHTML = '<h1>لگيته QR</h1><p class="error">حدث خطأ أثناء تحميل البيانات.</p>';
+      }
+    }
+    loadTag();
+  </script>
+</body>
+</html>
