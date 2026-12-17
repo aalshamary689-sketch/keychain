@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ميدالية المفقودات</title>
+  <title>لگيته QR</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body {
@@ -16,7 +16,7 @@
       padding: 30px 24px; border-radius: 18px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center;
     }
-    h1 { font-size: 22px; color: #1a202c; margin: 0 0 10px; }
+    h1 { font-size: 24px; color: #1a202c; margin: 0 0 10px; }
     p { font-size: 15px; color: #4a5568; line-height: 1.6; margin: 0 0 24px; }
     .btn {
       display: block; width: 100%; padding: 15px; margin-bottom: 14px;
@@ -29,31 +29,31 @@
   </style>
 </head>
 <body>
-  <div class="card" id="content"><h1>جاري التحميل...</h1></div>
+  <div class="card" id="content"><h1>لگيته QR</h1><p>جاري التحميل...</p></div>
   <script>
     async function loadTag() {
       const container = document.getElementById('content');
       const id = new URLSearchParams(window.location.search).get('id');
       if (!id) {
-        container.innerHTML = '<h1>ميدالية المفقودات</h1><p>امسح رمز الباركود الموجود على الميدالية للتواصل مع صاحبها.</p>';
+        container.innerHTML = '<h1>لگيته QR</h1><p>من فضلك امسح الباركود الموجود على الميدالية للتواصل مع صاحبها.</p>';
         return;
       }
       try {
         const data = await (await fetch('data.json?v=' + Date.now())).json();
         const tag = data[id];
         if (!tag) {
-          container.innerHTML = '<h1 class="error">هذه الميدالية غير مفعّلة بعد</h1><p>يرجى التواصل مع إدارة المتجر لتفعيل الرقم: ' + id + '</p>';
+          container.innerHTML = '<h1>لگيته QR</h1><p class="error">هذه الميدالية غير مفعّلة بعد (الرمز: ' + id + ').</p>';
           return;
         }
-        const waMsg = encodeURIComponent('مرحباً، لقد عثرت على أغراضك المفقودة عبر ميدالية الباركود.');
+        const waMsg = encodeURIComponent('مرحباً، لقد عثرت على أغراضك المفقودة عبر ميدالية لگيته QR.');
         container.innerHTML = `
-          <h1>هل عثرت على غرض مفقود؟</h1>
+          <h1>لگيته QR</h1>
           <p>شكراً لأمانتك! يمكنك التواصل مع صاحب الميدالية مباشرة:</p>
-          <a class="btn btn-call" href="tel:${tag.phone}">📞 اتصال هاتفي مباشر</a>
-          <a class="btn btn-wa" href="https://wa.me/${tag.whatsapp}?text=${waMsg}" target="_blank">💬 مراسلة عبر واتساب</a>
+          <a class="btn btn-call" href="tel:${tag.phone}">📞 اتصال</a>
+          <a class="btn btn-wa" href="https://wa.me/${tag.whatsapp}?text=${waMsg}" target="_blank">💬 واتساب</a>
         `;
       } catch (e) {
-        container.innerHTML = '<p class="error">حدث خطأ أثناء تحميل البيانات.</p>';
+        container.innerHTML = '<h1>لگيته QR</h1><p class="error">حدث خطأ أثناء تحميل البيانات.</p>';
       }
     }
     loadTag();
