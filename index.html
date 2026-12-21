@@ -9,7 +9,17 @@
 <div class="card"><h1>LAGETH</h1><p id="status">جاري البحث عن صاحب الميدالية...</p><div id="box" style="display:none"><p>ميدالية رقم <b id="code"></b></p><p>صاحبها</p><b id="name"></b><p id="phone"></p><a id="callBtn" class="btn call" href="#">📞 اتصال</a><a id="waBtn" class="btn wa" href="#" target="_blank">💬 واتساب</a></div></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbz_7XwVBQ4nK6Gfla9dpdVtiM1JOJgH7TFmAlOgtIbI69me7St9LltMpfVm0ftWWWMA/exec";
-async function run(){ const code=new URLSearchParams(location.search).get("code"); if(!code){document.getElementById("status").textContent="صور باركود ميدالية حتى يطلع صاحبها";return;} document.getElementById("code").textContent=code; const r=await fetch(API); const all=await r.json(); const f=all.find(x=>String(x.code).padStart(3,'0')===String(code).padStart(3,'0')||String(x.code)===String(code)); if(!f){document.getElementById("status").textContent="هاي الميدالية مو مسجلة بعد";return;} document.getElementById("status").textContent="لكيت صاحب الميدالية ✅"; document.getElementById("box").style.display="block"; document.getElementById("name").textContent=f.name; document.getElementById("phone").textContent=f.phone; document.getElementById("callBtn").href="tel:"+f.phone; document.getElementById("waBtn").href="https://wa.me/"+String(f.whats||f.phone).replace(/\D/g,""); }
+async function run(){
+let code=new URLSearchParams(location.search).get("code");
+if(!code){ code=location.pathname.replace("/","").replace("keychain/",""); }
+if(code==="index.html"||code==="admin.html"||code===""||code==="/") code=null;
+if(!code){document.getElementById("status").textContent="صور باركود ميدالية حتى يطلع صاحبها";return;}
+document.getElementById("code").textContent=code;
+const r=await fetch(API); const all=await r.json();
+const f=all.find(x=>String(x.code).padStart(3,'0')===String(code).padStart(3,'0')||String(x.code)===String(code));
+if(!f){document.getElementById("status").textContent="هاي الميدالية مو مسجلة بعد";return;}
+document.getElementById("status").textContent="لكيت صاحب الميدالية ✅"; document.getElementById("box").style.display="block"; document.getElementById("name").textContent=f.name; document.getElementById("phone").textContent=f.phone; document.getElementById("callBtn").href="tel:"+f.phone; document.getElementById("waBtn").href="https://wa.me/"+String(f.whats||f.phone).replace(/\D/g,"");
+}
 run();
 </script>
 </body>
