@@ -2,68 +2,53 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ادمن - لاغيث</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الادمن - LAGETH</title>
 <style>
-body{font-family:Arial;background:#0f172a;color:white;padding:20px;max-width:600px;margin:auto}
-h1{text-align:center;color:#facc15}
-input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none;font-size:16px}
-button{width:100%;padding:13px;background:#facc15;border:none;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer}
-.card{background:#1e293b;padding:15px;border-radius:15px;margin-top:15px}
-table{width:100%;margin-top:15px;border-collapse:collapse}
-td,th{padding:8px;border-bottom:1px solid #334155;text-align:center}
-.active{color:#4ade80}.inactive{color:#f87171}
+*{box-sizing:border-box;font-family:system-ui}
+body{margin:0;background:#f3f1ea;color:#1a1a1a}
+.top{background:#111;color:#fff;padding:18px;text-align:center;font-weight:900;letter-spacing:2px}
+.wrap{max-width:520px;margin:16px auto;padding:0 14px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.08);margin-bottom:14px}
+h2{margin:0 0 12px;font-size:18px}
+input{width:100%;padding:13px 14px;margin-bottom:10px;border:1px solid #ddd;border-radius:12px;font-size:16px;outline:none}
+input:focus{border-color:#111}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#111;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+button.ghost{background:#fff;color:#111;border:1px solid #ddd}
+.row{display:flex;gap:10px}
+.item{border:1px solid #eee;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.item b{font-size:16px}
+.item small{color:#777}
+.badge{background:#111;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px}
+#msg{font-size:13px;text-align:center;margin-top:8px;color:green}
 </style>
 </head>
 <body>
-<div id="login">
-<h1>🔒 ادمن لاغيث</h1>
-<input type="password" id="pass" placeholder="اكتب كلمة السر" inputmode="numeric">
-<button onclick="login()">دخول</button>
+<div class="top">LAGETH • لوحة الادمن</div>
+<div class="wrap" id="loginBox">
+  <div class="card"><h2>دخول الادمن</h2>
+  <input id="pass" type="password" placeholder="كلمة السر">
+  <button onclick="login()">دخول</button></div>
 </div>
-
-<div id="panel" style="display:none">
-<h1>لوحة الزبائن</h1>
-<input id="code" placeholder="رقم الميدالية مثل 009" inputmode="numeric">
-<input id="name" placeholder="اسم الزبون">
-<input id="phone" placeholder="رقم تلفون الزبون">
-<input id="whats" placeholder="واتساب الزبون">
-<button onclick="save()">حفظ / تفعيل ✅</button>
-<button onclick="del()" style="background:#f87171;margin-top:10px">حذف / الغاء تفعيل</button>
-<div class="card">
-<h3>الزبائن المفعّلين:</h3>
-<div id="list"></div>
+<div class="wrap" id="mainBox" style="display:none">
+  <div class="card"><h2>إضافة ميدالية جديدة</h2>
+  <input id="code" placeholder="رقم الميدالية - مثال 001">
+  <input id="name" placeholder="اسم الزبون">
+  <input id="phone" placeholder="رقم الهاتف">
+  <input id="whats" placeholder="واتساب - اختياري">
+  <button onclick="save()">💾 حفظ الزبون</button>
+  <div id="msg"></div></div>
+  <div class="card"><h2>كل الزبائن</h2>
+  <div class="row"><input id="search" placeholder="ابحث بالرقم او الاسم" oninput="render()"><button style="width:120px" class="ghost" onclick="load()">تحديث</button></div>
+  <div id="list">جاري التحميل...</div></div>
 </div>
-</div>
-
 <script>
-function login(){
-  if(document.getElementById('pass').value==='2003'){
-    document.getElementById('login').style.display='none';
-    document.getElementById('panel').style.display='block';
-    render();
-  }else{alert('كلمة السر غلط');}
-}
-function getData(){return JSON.parse(localStorage.getItem('lageth')||'{}')}
-function save(){
-  let code=document.getElementById('code').value.padStart(3,'0');
-  let name=document.getElementById('name').value;
-  let phone=document.getElementById('phone').value;
-  let whats=document.getElementById('whats').value;
-  if(!code||!name||!phone){alert('اكمل المعلومات');return;}
-  let d=getData(); d[code]={name,phone,whats}; localStorage.setItem('lageth',JSON.stringify(d));
-  alert('تم تفعيل '+code+' باسم '+name); render();
-}
-function del(){
-  let code=document.getElementById('code').value.padStart(3,'0');
-  let d=getData(); delete d[code]; localStorage.setItem('lageth',JSON.stringify(d));
-  alert('تم حذف '+code); render();
-}
-function render(){
-  let d=getData(); let h='';
-  for(let k in d){h+='<div>'+k+' - '+d[k].name+' - '+d[k].phone+'</div>'}
-  document.getElementById('list').innerHTML=h||'لا يوجد زبائن بعد';
-}
+const API = "https://script.google.com/macros/s/AKfycbz_7XwVBQ4nK6Gfla9dpdVtiM1JOJgH7TFmAlOgtIbI69me7St9LltMpfVm0ftWWWMA/exec";
+let all = [];
+function login(){ if(document.getElementById('pass').value==="2003"){ document.getElementById('loginBox').style.display="none"; document.getElementById('mainBox').style.display="block"; load(); } else alert("كلمة السر غلط"); }
+async function load(){ const r=await fetch(API); all=await r.json(); render(); }
+function render(){ const q=document.getElementById('search').value.toLowerCase(); const f=all.filter(x=>String(x.code).includes(q)||String(x.name||"").toLowerCase().includes(q)); document.getElementById('list').innerHTML = f.length? f.map(x=>`<div class="item"><div><b>${x.name||""}</b><br><small>${x.phone||""} • واتساب: ${x.whats||x.phone||""}</small></div><span class="badge">${String(x.code).padStart(3,'0')}</span></div>`).join("") : "ماكو نتائج"; }
+async function save(){ const code=document.getElementById('code').value.trim(); const name=document.getElementById('name').value.trim(); const phone=document.getElementById('phone').value.trim(); const whats=document.getElementById('whats').value.trim()||phone; if(!code||!name||!phone){alert("املأ الرقم والاسم والهاتف");return;} document.getElementById('msg').textContent="جاري الحفظ..."; await fetch(API,{method:"POST",body:JSON.stringify({code,name,phone,whats})}); document.getElementById('msg').textContent="✅ تم الحفظ بنجاح - انحفظ بالشيت"; document.getElementById('code').value=""; document.getElementById('name').value=""; document.getElementById('phone').value=""; document.getElementById('whats').value=""; load(); }
 </script>
 </body>
 </html>
