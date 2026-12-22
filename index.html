@@ -22,8 +22,14 @@ h1{letter-spacing:4px;margin:0}
 </div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbxt5MYrKxa9f4lW2_ngnuMGsmQ9CGy-7A3dxZXKnRU7PrbO4bAG3L9fCjTIEEuWuyej/exec";
-const params=new URLSearchParams(location.search);
-const code=params.get("code")||"001";
+function getCode(){
+  const params=new URLSearchParams(location.search);
+  if(params.get("code")) return params.get("code");
+  const m=location.pathname.match(/(\d{3})/);
+  if(m) return m[1];
+  return "001";
+}
+const code=getCode();
 async function load(){
   const r=await fetch(API);
   const all=await r.json();
