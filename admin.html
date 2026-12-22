@@ -17,15 +17,42 @@ h1{text-align:center}
 .update{background:#111;color:#fff}
 .delete{background:#ff3b30;color:#fff}
 .small{font-size:13px;color:#666;text-align:center}
+#lock{max-width:340px;margin:80px auto;background:#fff;padding:24px;border-radius:20px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.1)}
+#lock input{width:100%;padding:14px;font-size:20px;text-align:center;border-radius:12px;border:1px solid #ddd;margin:10px 0}
+#lock button{width:100%;padding:14px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:800;font-size:17px}
 </style>
 </head>
 <body>
+
+<div id="lock">
+<h1>LAGETH 🔒</h1>
+<p>اكتب رمز الأدمن</p>
+<input type="password" id="pass" placeholder="****" inputmode="numeric">
+<button onclick="checkPass()">دخول</button>
+<p id="err" style="color:red;display:none">الرمز غلط</p>
+</div>
+
+<div id="admin" style="display:none">
 <h1>لوحة تحكم LAGETH</h1>
 <p class="small" id="status">جاري تحميل الميداليات...</p>
 <div class="grid" id="grid"></div>
+</div>
 
 <script>
 const API="https://script.google.com/macros/s/AKfycbz_7XwVBQ4nK6Gfla9dpdVtiM1JOJgH7TFmAlOgtIbI69me7St9LltMpfVm0ftWWWMA/exec";
+const PASSWORD="2003";
+
+function checkPass(){
+  const v=document.getElementById("pass").value;
+  if(v===PASSWORD){
+    document.getElementById("lock").style.display="none";
+    document.getElementById("admin").style.display="block";
+    load();
+  } else {
+    document.getElementById("err").style.display="block";
+  }
+}
+document.getElementById("pass").addEventListener("keydown",e=>{ if(e.key==="Enter") checkPass(); });
 
 async function load(){
   const r = await fetch(API);
@@ -63,13 +90,10 @@ async function updateMedal(code){
 
 async function deleteMedal(code){
   if(!confirm("تمسح ميدالية "+code+" وترجعها فارغة؟")) return;
-  // نفرغ كل الحقول
   await fetch(API, {method:"POST", body: JSON.stringify({action:"delete", code:code, name:"", phone:"", whats:""})});
   alert("انمسحت ورجعت فارغة ✅");
   load();
 }
-
-load();
 </script>
 </body>
 </html>
