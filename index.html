@@ -1,26 +1,49 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LAGETH - ميدالية</title>
-<style>*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#f3f1ea;text-align:center;padding:20px}.card{max-width:420px;margin:40px auto;background:#fff;border-radius:22px;padding:28px;box-shadow:0 10px 40px rgba(0,0,0,.1)}h1{letter-spacing:4px}b{font-size:24px}.btn{display:block;margin:12px 0;padding:15px;border-radius:14px;text-decoration:none;font-weight:800}.call{background:#111;color:#fff}.wa{background:#25D366;color:#fff}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAGETH</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui}
+body{margin:0;background:#f3f1ea;display:flex;justify-content:center;padding:20px}
+.box{background:#fff;width:100%;max-width:420px;border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-top:30px}
+h1{letter-spacing:4px;margin:0}
+.btn{display:block;padding:16px;border-radius:14px;font-weight:800;font-size:18px;text-decoration:none;margin-top:12px}
+.call{background:#111;color:#fff}
+.wa{background:#25D366;color:#fff}
+.gray{color:#666}
+</style>
 </head>
 <body>
-<div class="card"><h1>LAGETH</h1><p id="status">جاري البحث عن صاحب الميدالية...</p><div id="box" style="display:none"><p>ميدالية رقم <b id="code"></b></p><p>صاحبها</p><b id="name"></b><p id="phone"></p><a id="callBtn" class="btn call" href="#">📞 اتصال</a><a id="waBtn" class="btn wa" href="#" target="_blank">💬 واتساب</a></div></div>
+<div class="box" id="box">
+<h1>LAGETH</h1>
+<p class="gray">جاري التحقق...</p>
+</div>
 <script>
-const API="https://script.google.com/macros/s/AKfycbz_7XwVBQ4nK6Gfla9dpdVtiM1JOJgH7TFmAlOgtIbI69me7St9LltMpfVm0ftWWWMA/exec";
-async function run(){
-let code=new URLSearchParams(location.search).get("code");
-if(!code){ code=location.pathname.replace("/","").replace("keychain/",""); }
-if(code==="index.html"||code==="admin.html"||code===""||code==="/") code=null;
-if(!code){document.getElementById("status").textContent="صور باركود ميدالية حتى يطلع صاحبها";return;}
-document.getElementById("code").textContent=code;
-const r=await fetch(API); const all=await r.json();
-const f=all.find(x=>String(x.code).padStart(3,'0')===String(code).padStart(3,'0')||String(x.code)===String(code));
-if(!f){document.getElementById("status").textContent="هاي الميدالية مو مسجلة بعد";return;}
-document.getElementById("status").textContent="لكيت صاحب الميدالية ✅"; document.getElementById("box").style.display="block"; document.getElementById("name").textContent=f.name; document.getElementById("phone").textContent=f.phone; document.getElementById("callBtn").href="tel:"+f.phone; document.getElementById("waBtn").href="https://wa.me/"+String(f.whats||f.phone).replace(/\D/g,"");
+const API="https://script.google.com/macros/s/AKfycbxt5MYrKxa9f4lW2_ngnuMGsmQ9CGy-7A3dxZXKnRU7PrbO4bAG3L9fCjTIEEuWuyej/exec";
+const params=new URLSearchParams(location.search);
+const code=params.get("code")||"001";
+async function load(){
+  const r=await fetch(API);
+  const all=await r.json();
+  const item=all.find(x=>String(x.code).padStart(3,'0')===code.padStart(3,'0'));
+  const box=document.getElementById("box");
+  if(!item || !item.name){
+    box.innerHTML=`<h1>LAGETH</h1><h2>⚠️ هذه الميدالية غير مسجلة</h2><p>ميدالية رقم ${code}</p><p class="gray">إذا لقيتها، يرجى التواصل مع صاحب المشروع.</p>`;
+    return;
+  }
+  box.innerHTML=`
+    <h1>LAGETH</h1>
+    <h2>✅ لقيت صاحب الميدالية</h2>
+    <h2>ميدالية رقم ${code}</h2>
+    <p>صاحبها</p>
+    <h2>${item.name}</h2>
+    <a class="btn call" href="tel:${item.phone}">📞 اتصال</a>
+    <a class="btn wa" href="https://wa.me/${(item.whats||item.phone||'').replace(/[^0-9]/g,'')}">💬 واتساب</a>
+  `;
 }
-run();
+load();
 </script>
 </body>
 </html>
