@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LAGETH</title>
+<title>لگيته QR - LAGETH</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui}
 body{margin:0;background:#f3f1ea;display:flex;justify-content:center;padding:20px}
 .box{background:#fff;width:100%;max-width:420px;border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-top:30px}
+.project{font-size:20px;font-weight:800;color:#111;margin-bottom:4px}
 h1{letter-spacing:4px;margin:0}
 .btn{display:block;padding:16px;border-radius:14px;font-weight:800;font-size:18px;text-decoration:none;margin-top:12px}
 .call{background:#111;color:#fff}
@@ -17,37 +18,34 @@ h1{letter-spacing:4px;margin:0}
 </head>
 <body>
 <div class="box" id="box">
+<div class="project">لگيته QR</div>
 <h1>LAGETH</h1>
 <p class="gray">جاري التحقق...</p>
 </div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbxt5MYrKxa9f4lW2_ngnuMGsmQ9CGy-7A3dxZXKnRU7PrbO4bAG3L9fCjTIEEuWuyej/exec";
 function getCode(){
-  const params=new URLSearchParams(location.search);
-  if(params.get("code")) return params.get("code");
-  const m=location.pathname.match(/(\d{3})/);
+  const p=new URLSearchParams(location.search);
+  if(p.get("code")) return p.get("code");
+  const m=location.pathname.match(/(\d+)/);
   if(m) return m[1];
   return "001";
 }
 const code=getCode();
 async function load(){
-  const r=await fetch(API);
-  const all=await r.json();
-  const item=all.find(x=>String(x.code).padStart(3,'0')===code.padStart(3,'0'));
-  const box=document.getElementById("box");
-  if(!item || !item.name){
-    box.innerHTML=`<h1>LAGETH</h1><h2>⚠️ هذه الميدالية غير مسجلة</h2><p>ميدالية رقم ${code}</p><p class="gray">إذا لقيتها، يرجى التواصل مع صاحب المشروع.</p>`;
-    return;
+  try{
+    const r=await fetch(API);
+    const all=await r.json();
+    const item=all.find(x=>String(x.code).padStart(3,'0')===String(code).padStart(3,'0'));
+    const box=document.getElementById("box");
+    if(!item || !item.name){
+      box.innerHTML="<div class='project'>لگيته QR</div><h1>LAGETH</h1><h2>⚠️ هذه الميدالية غير مسجلة</h2><p>ميدالية رقم "+code+"</p><p class='gray'>إذا لقيتها، يرجى التواصل مع صاحب المشروع.</p>";
+      return;
+    }
+    box.innerHTML="<div class='project'>لگيته QR</div><h1>LAGETH</h1><h2>✅ لقيت صاحب الميدالية</h2><h2>ميدالية رقم "+code+"</h2><p>صاحبها</p><h2>"+item.name+"</h2><a class='btn call' href='tel:"+item.phone+"'>📞 اتصال</a><a class='btn wa' href='https://wa.me/"+String(item.whats||item.phone||'').replace(/[^0-9]/g,'')+"'>💬 واتساب</a>";
+  }catch(e){
+    document.getElementById("box").innerHTML="<div class='project'>لگيته QR</div><h1>LAGETH</h1><p>مشكلة بالاتصال، حاول مرة ثانية</p>";
   }
-  box.innerHTML=`
-    <h1>LAGETH</h1>
-    <h2>✅ لقيت صاحب الميدالية</h2>
-    <h2>ميدالية رقم ${code}</h2>
-    <p>صاحبها</p>
-    <h2>${item.name}</h2>
-    <a class="btn call" href="tel:${item.phone}">📞 اتصال</a>
-    <a class="btn wa" href="https://wa.me/${(item.whats||item.phone||'').replace(/[^0-9]/g,'')}">💬 واتساب</a>
-  `;
 }
 load();
 </script>
